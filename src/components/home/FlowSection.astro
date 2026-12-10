@@ -1,0 +1,35 @@
+---
+import HeroFlow from './HeroFlow.astro';
+
+// 히어로 바로 아래: 앱의 핵심 흐름(체크 → 채팅 → 일기)을 한 문장 + 카드 3장으로 보여준다
+// 제목 문구: 핵심 단어(루틴·채팅·오늘의 일기)만 <em>으로 강조한다
+---
+
+<section class="bg-bg">
+  <div class="container-page py-20 md:py-32">
+    <h2
+      class="flow-title mb-14 text-center text-[1.75rem] leading-[1.35] tracking-[-0.03em] text-balance md:mb-20 md:text-5xl"
+      data-reveal
+    >
+      <em>루틴</em>을 체크하고 <em>채팅</em>을 남기면,<br class="hidden sm:block" />
+      <em>오늘의 일기</em>가 완성돼요.
+    </h2>
+    <HeroFlow />
+  </div>
+</section>
+
+<style>
+  /* 나머지 글자: 한 단계 가늘고(600) 살짝 연하게 */
+  .flow-title {
+    font-weight: 600;
+    color: color-mix(in srgb, var(--fg) 90%, var(--bg));
+  }
+
+  /* 강조 단어: 1px 크게, 굵게(700), 진하게 */
+  .flow-title em {
+    font-style: normal;
+    font-weight: 700;
+    font-size: calc(1em + 1px);
+    color: var(--fg);
+  }
+</style>

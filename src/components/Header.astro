@@ -1,0 +1,110 @@
+---
+import Logo from './Logo.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { NAV } from '../config/site';
+
+// 현재 경로와 메뉴 href 비교 ('/' 와 '/index.html' 은 같은 페이지)
+const current = Astro.url.pathname.replace(/\/index\.html$/, '/');
+const isActive = (href: string) => (href === '/' ? current === '/' : current === href);
+---
+
+<!--
+  맨 위: 투명해서 히어로 배경과 하나로 이어진다.
+  스크롤하면: 화면 폭 그대로 반투명 배경 + 블러 + 아래 구분선이 생긴다.
+-->
+<header
+  data-header
+  class="group fixed inset-x-0 top-0 z-50 border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-300 data-[scrolled]:border-line data-[scrolled]:bg-bg/80 data-[scrolled]:backdrop-blur-xl"
+>
+  <!-- 스크롤하면 높이·로고·메뉴 글씨가 함께 작아진다 (group-data-[scrolled]) -->
+  <div
+    class="container-page flex h-16 items-center justify-between transition-[height] duration-300 ease-out group-data-[scrolled]:h-14 md:h-[84px] md:group-data-[scrolled]:h-[60px]"
+  >
+    <Logo />
+
+    <div class="flex items-center gap-2 md:gap-6">
+      <nav aria-label="주요 메뉴" class="hidden md:block">
+        <ul
+          class="flex items-center gap-9 text-base font-semibold transition-all duration-300 ease-out group-data-[scrolled]:gap-7 group-data-[scrolled]:text-sm"
+        >
+          {
+            NAV.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  aria-current={isActive(item.href) ? 'page' : undefined}
+                  class="text-fg-muted transition-colors hover:text-fg aria-[current=page]:text-fg"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <ThemeToggle />
+
+      <!-- 모바일 메뉴 버튼 -->
+      <button
+        type="button"
+        data-menu-button
+        class="inline-flex size-10 items-center justify-center rounded-full border border-line text-fg md:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="메뉴 열기"
+      >
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 8h16M4 16h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- 모바일 드롭다운 메뉴 -->
+  <nav id="mobile-menu" aria-label="모바일 메뉴" class="hidden border-t border-line bg-bg md:hidden" data-menu>
+    <ul class="container-page flex flex-col py-2 text-base font-semibold">
+      {
+        NAV.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+              class="block py-3 text-fg-muted aria-[current=page]:text-fg"
+            >
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const menuBtn = document.querySelector<HTMLButtonElement>('[data-menu-button]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+
+  // 스크롤하면 헤더에 배경/블러/구분선을 준다.
+  const onScroll = () => header?.toggleAttribute('data-scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  function setMenu(open: boolean) {
+    if (!menuBtn || !menu) return;
+    menu.classList.toggle('hidden', !open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+    if (open) header?.setAttribute('data-scrolled', '');
+    else onScroll();
+  }
+
+  menuBtn?.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setMenu(false);
+  });
+  window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
+    if (e.matches) setMenu(false);
+  });
+</script>

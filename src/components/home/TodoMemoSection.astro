@@ -1,0 +1,151 @@
+---
+import ScreenCrop from '../ScreenCrop.astro';
+import todoCalendar from '../../assets/screens/todo_calendar.png';
+import memoList from '../../assets/screens/memo_list.png';
+
+// 할 일 · 메모: '루틴 밖의 일들'을 좌우 반반, 같은 비중으로
+// (메모방은 온보딩에서 루틴과 나란히 고르는 입구라 작게 붙이지 않는다)
+// 각각 색 판 위에 화면이 놓이고, 아래로 잘려 나간다
+const items = [
+  {
+    tint: 'pink',
+    title: '할 일 캘린더',
+    desc: '병원 예약, 공과금 납부처럼\n한 번만 챙길 일도 캘린더에서 함께 관리해요.',
+    callout: { emoji: '📌', text: '오늘 딱 하루 챙길 일도' },
+    src: todoCalendar,
+    alt: '루틴톡 할 일 캘린더: 날짜마다 색으로 구분된 할 일 목록',
+    top: 130,
+    flatBottom: true, // 화면이 카드 안에서 끝나므로 아래를 반듯하게
+  },
+  {
+    tint: 'green',
+    title: '채팅형 메모방',
+    desc: "뒤섞인 '나와의 채팅'은 이제 그만.\n아이디어, 장보기, 읽고 싶은 책을 주제별 방에 남겨요.",
+    callout: { emoji: '🗂️', text: '주제별로 깔끔하게' },
+    src: memoList,
+    alt: '루틴톡 메모 목록: 일상 메모, 고정지출, 장보기, 읽고 싶은 책 등 주제별 메모방',
+    top: 130,
+    flatBottom: false,
+  },
+] as const;
+---
+
+<section class="bg-bg">
+  <div class="container-page py-20 md:py-28">
+    <div class="mx-auto max-w-2xl text-center" data-reveal>
+      <p class="text-[20px] font-bold text-fg-muted md:text-[21px]">할 일 · 메모</p>
+      <h2 class="mt-3 text-[2rem] leading-[1.28] font-bold tracking-[-0.035em] md:text-[2.9rem]">
+        루틴 밖의 일들도<br />한곳에서
+      </h2>
+    </div>
+
+    <div class="mt-14 grid gap-10 md:mt-16 md:grid-cols-2 md:gap-6 lg:gap-8">
+      {
+        items.map((it) => (
+          <article class:list={['card', `tint-${it.tint}`]} data-reveal>
+            <div class="card-text">
+              <h3 class="eyebrow text-xl font-bold tracking-[-0.02em] md:text-2xl">{it.title}</h3>
+              <p class="card-desc mt-3 text-[15px] leading-relaxed text-fg-muted md:text-base">{it.desc}</p>
+            </div>
+            <div class="card-shot">
+              <span class="callout">
+                <span aria-hidden="true">{it.callout.emoji}</span>
+                {it.callout.text}
+              </span>
+              <ScreenCrop
+                src={it.src}
+                alt={it.alt}
+                top={it.top}
+                bottom={2436}
+                width={300}
+                fade={false}
+                flatBottom={it.flatBottom}
+              />
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .tint-pink {
+    --stage: #fbeeee;
+    --accent: #d1546b;
+  }
+  .tint-green {
+    --stage: #edf5e8;
+    --accent: #3f9142;
+  }
+
+  :global([data-theme='dark']) .tint-pink {
+    --stage: #241618;
+    --accent: #ff7a93;
+  }
+  :global([data-theme='dark']) .tint-green {
+    --stage: #152017;
+    --accent: #7cc47f;
+  }
+
+  .eyebrow {
+    color: var(--accent);
+  }
+
+  /* 색 판 카드: 위에 글, 아래에 화면이 판 밖으로 잘려 나간다 */
+  .card {
+    display: flex;
+    flex-direction: column;
+    height: 620px;
+    overflow: hidden;
+    border-radius: 40px;
+    background: var(--stage);
+    text-align: center;
+  }
+
+  @media (width >= 768px) {
+    .card {
+      height: 680px;
+    }
+  }
+
+  .card-text {
+    padding: 44px 32px 0;
+  }
+
+  /*
+    설명은 \n 위치에서 줄을 바꾸고, 두 카드 모두 2줄 높이를 확보해서
+    아래 화면이 같은 위치에서 시작하게 한다
+  */
+  .card-desc {
+    white-space: pre-line;
+    min-height: calc(2 * 1.625em);
+  }
+
+  .card-shot {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    margin-top: 36px;
+    padding: 0 24px;
+  }
+
+  .callout {
+    position: absolute;
+    z-index: 2;
+    top: 28px;
+    right: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(12px);
+    box-shadow: var(--shadow-card);
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+</style>

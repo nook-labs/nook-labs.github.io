@@ -1,0 +1,43 @@
+---
+import StoreButtons from '../StoreButtons.astro';
+import HeroBackdrop from './HeroBackdrop.astro';
+
+// 히어로 문구 (질문으로 공감 → 앱의 흐름으로 답)
+const copy = {
+  title: ['매일 반복되는 루틴이', '지겨우신가요?'],
+  description: '루틴을 완료하고 채팅을 남겨보세요!',
+};
+---
+
+<!-- 첫 화면: 문구와 다운로드 버튼만, 화면 가운데에 (한 화면을 꽉 채운다) -->
+<section class="hero relative isolate flex min-h-svh items-center overflow-hidden">
+  <!-- 배경: 잔디 타일 + 채팅 말풍선 -->
+  <HeroBackdrop />
+
+  <!-- 상단바(64/84px)가 위에 겹쳐 있으므로 위쪽 여백을 조금 더 준다 -->
+  <!-- 빈 영역은 마우스를 통과시켜 뒤의 말풍선이 호버에 반응하게 (문구·버튼만 반응) -->
+  <div class="container-page pointer-events-none flex flex-col items-center pt-28 pb-20 text-center *:pointer-events-auto md:pt-32 md:pb-24">
+    <h1 class="hero-in text-[2.15rem] leading-[1.25] font-bold tracking-[-0.03em] sm:text-5xl md:text-[4rem]" style="--d:0s">
+      {copy.title[0]}<br />{copy.title[1]}
+    </h1>
+    <p class="hero-in mt-3 max-w-3xl text-[27.8px] leading-snug font-semibold text-balance text-fg-muted md:mt-4 md:text-[31px]" style="--d:0.12s">
+      {copy.description}
+    </p>
+    <div class="hero-in mt-9 md:mt-11" style="--d:0.24s">
+      <StoreButtons align="center" size="lg" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-in {
+    animation: hero-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--d) both;
+  }
+
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+</style>

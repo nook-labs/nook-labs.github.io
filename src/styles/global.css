@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+/* html[data-theme="dark"] 일 때 dark: 유틸리티가 적용된다. (시스템 설정 + 사용자 토글 모두 이 속성으로 통일) */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ──────────────────────────────────────────────
+   디자인 토큰
+   - 색은 여기서만 정의하고, 컴포넌트는 의미 이름(bg, fg, muted …)만 사용한다.
+   - 브랜드 컬러가 정해지면 --brand 계열만 바꾸면 된다.
+   ────────────────────────────────────────────── */
+:root {
+  color-scheme: light;
+
+  --bg: #ffffff;          /* 페이지 배경 */
+  --bg-soft: #f6f6f8;     /* 교차 섹션 배경 */
+  --surface: #ffffff;     /* 카드 */
+  --surface-2: #f1f1f4;   /* 칩, 인풋, 보조 박스 */
+  --fg: #111114;          /* 본문 강조 텍스트 */
+  --fg-muted: #5b5b66;    /* 보조 텍스트 */
+  --fg-subtle: #8a8a96;   /* 캡션, 비활성 */
+  --line: rgb(17 17 20 / 0.08);
+  --line-strong: rgb(17 17 20 / 0.16);
+
+  --brand: #111114;       /* 주요 버튼 배경 (임시: 모노톤) */
+  --brand-fg: #ffffff;    /* 주요 버튼 글자 */
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
+  --shadow-device: 0 2px 6px rgb(0 0 0 / 0.06), 0 24px 60px -12px rgb(0 0 0 / 0.22);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0e0e11;
+  --bg-soft: #16161b;
+  --surface: #1c1c22;
+  --surface-2: #26262e;
+  --fg: #f4f4f7;
+  --fg-muted: #a8a8b6;
+  --fg-subtle: #74747f;
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.16);
+
+  --brand: #f4f4f7;
+  --brand-fg: #111114;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35);
+  --shadow-device: 0 2px 6px rgb(0 0 0 / 0.4), 0 24px 60px -12px rgb(0 0 0 / 0.7);
+}
+
+/* 토큰 → Tailwind 클래스 매핑 (예: bg-bg, text-fg-muted, border-line, shadow-card) */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-soft: var(--bg-soft);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-brand: var(--brand);
+  --color-brand-fg: var(--brand-fg);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-device: var(--shadow-device);
+
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg);
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  /* 한글 줄바꿈을 단어 단위로 */
+  h1, h2, h3, p, li {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    /* 움직임 줄이기 설정: 애니메이션은 지연 없이 바로 마지막 모습으로 */
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
+      transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
+    }
+  }
+}
+
+/* 공통 레이아웃 유틸리티 */
+@utility container-page {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 20px;
+
+  @media (width >= 768px) {
+    padding-inline: 32px;
+  }
+}
+
+/* 스크롤 시 등장 애니메이션 (Reveal 대상에 data-reveal 부여) */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* JS가 꺼져 있으면 숨기지 않는다 */
+.no-js [data-reveal] {
+  opacity: 1;
+  transform: none;
+}

@@ -1,0 +1,849 @@
+---
+// '체크 → 채팅 → 일기' 흐름을 실제 앱 화면(루틴 목록·루틴 채팅방·다이어리)을 캡처해 잘라낸 것처럼 그린 카드 3장.
+// - 요소 크기는 실제 폰 화면 비율에 맞춰 작게, 카드 아래는 내용이 계속 이어지다 잘린 듯 흐려지게(크롭 느낌)
+// - 이미지가 아니라 HTML이라 라이트/다크 모드를 그대로 따르고, 화면에 들어오면 순서대로 움직인다
+//   화면에 들어오면 카드 세 장이 빠르게 하나씩 떠오른다 (카드 안 내용은 처음부터 완성된 상태)
+// 참고한 실제 화면: 스토어 스크린샷 v4(루틴 체크·채팅형 기록·다이어리), 온보딩 미리보기 이미지
+import { Image } from 'astro:assets';
+import sun from '../../assets/emoji/sun.svg';
+import runner from '../../assets/emoji/runner.svg';
+import weightlifter from '../../assets/emoji/weightlifter.svg';
+import moon from '../../assets/emoji/moon.svg';
+import morningWater from '../../assets/mock/morning-water.jpg';
+import dumbbell from '../../assets/mock/dumbbell.jpg';
+import sunsetTrack from '../../assets/mock/sunset-track.jpg';
+import foamRoller from '../../assets/mock/foam-roller.jpg';
+
+// 이모지가 혼자 다음 줄로 떨어지지 않도록 앞 단어와 줄바꿈 없는 공백( )으로 붙인다
+const runNote = '5km 완주! 노을 보면서 뛰니까 페이스 유지도 성공 🔥';
+
+// 다이어리 기록 (루틴마다 사진 1장)
+// 방금 채팅으로 남긴 '저녁 러닝'은 아래쪽 흐림에 묻히지 않도록 두 번째에 둔다
+const diary = [
+  {
+    title: '아침 잠깨기 루틴',
+    icon: sun,
+    color: 'pink',
+    tags: ['1잔', '10분', '1회'],
+    photo: morningWater,
+    text: '알람 한 번에 기상! 미지근한 물 한 잔 마시고 스트레칭 10분. 몸이 개운하게 깨어나는 느낌이라 하루가 가벼워요 ☀️',
+  },
+  {
+    title: '저녁 러닝',
+    icon: runner,
+    color: 'blue',
+    tags: ['5.2km'],
+    photo: sunsetTrack,
+    text: runNote,
+    isNew: true, // 방금 채팅으로 남긴 기록 → 일기로 들어오는 연출
+  },
+  {
+    title: '헬스 웨이트 트레이닝',
+    icon: weightlifter,
+    color: 'pink',
+    tags: ['5세트'],
+    photo: dumbbell,
+    text: '오늘은 하체 데이. 스쿼트 5세트 끝까지 버텼다. 다음 주엔 무게를 조금만 더 올려보기 💪',
+  },
+  {
+    title: '자기 전 폼롤러',
+    icon: moon,
+    color: 'lavender',
+    tags: ['10분'],
+    photo: foamRoller,
+    text: '종아리랑 허벅지를 꼼꼼히 풀어주고 하루 마무리. 내일 아침도 가볍게 시작할 수 있을 것 같아요',
+  },
+];
+---
+
+<div class="flow" data-inview aria-label="루틴 체크, 채팅, 일기로 이어지는 루틴톡 사용 흐름">
+  <!-- ① 루틴 체크 (홈 > 루틴 목록) -->
+  <figure class="step" style="--d:0s">
+    <figcaption class="step-label"><span>1</span>루틴 체크</figcaption>
+    <div class="screen">
+      <div class="rl-head">
+        <span class="flex items-center gap-1.5">
+          <strong class="rl-date">TUE, 12/8</strong>
+          <span class="circle-btn" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 7l5 5-5 5"></path></svg>
+          </span>
+        </span>
+        <span class="seg"><b>루틴</b><i>할 일</i></span>
+      </div>
+
+      <div class="group-row">
+        <span class="group-chip">퇴근 후 <em>2</em></span>
+        <span class="group-line"></span>
+        <svg class="group-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"></path></svg>
+      </div>
+
+      <ul class="rl-list">
+        <li class="rl-item">
+          <span class="ico ico-lg c-pink"><img src={weightlifter.src} alt="" width="20" height="20" /></span>
+          <span class="rl-text">
+            <small>주 4회 (2/4) · #운동</small>
+            <b>헬스 웨이트 트레이닝</b>
+            <span class="rl-sub">헬스 웨이트 트레이닝 (5세트) 루틴을 완료…</span>
+          </span>
+          <span class="pill c-pink">5/5세트</span>
+        </li>
+        <li class="rl-item">
+          <span class="ico ico-lg c-blue"><img src={runner.src} alt="" width="20" height="20" /></span>
+          <span class="rl-text">
+            <small>주 3회 (1/3) · #운동</small>
+            <b>저녁 러닝</b>
+            <!-- 체크하면 마지막 메시지가 나타난다 -->
+            <span class="rl-sub rl-sub-anim">저녁 러닝 (5.2km) 루틴을 완료했어요.&nbsp;🎉</span>
+          </span>
+          <!-- 이 체크가 흐름의 시작 -->
+          <span class="check check-anim" aria-label="체크됨">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+          </span>
+        </li>
+      </ul>
+
+      <div class="group-row">
+        <span class="group-chip">자기 전 <em>2</em></span>
+        <span class="group-line"></span>
+        <svg class="group-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"></path></svg>
+      </div>
+
+      <ul class="rl-list">
+        <li class="rl-item">
+          <span class="ico ico-lg c-lavender"><img src={moon.src} alt="" width="20" height="20" /></span>
+          <span class="rl-text">
+            <small>매일 · #건강</small>
+            <b>자기 전 폼롤러</b>
+          </span>
+          <span class="check" aria-label="체크 안 됨"></span>
+        </li>
+        <li class="rl-item">
+          <span class="ico ico-lg c-yellow"><img src={sun.src} alt="" width="20" height="20" /></span>
+          <span class="rl-text">
+            <small>매일 · #일상</small>
+            <b>하루 일기</b>
+          </span>
+          <span class="check" aria-label="체크 안 됨"></span>
+        </li>
+      </ul>
+
+      <!-- 아래로 목록이 더 이어지다 잘린 부분 -->
+      <div class="group-row">
+        <span class="group-chip">아무때나 <em>2</em></span>
+        <span class="group-line"></span>
+        <svg class="group-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"></path></svg>
+      </div>
+      <ul class="rl-list">
+        <li class="rl-item">
+          <span class="ico ico-lg c-blue"><img src={sun.src} alt="" width="20" height="20" /></span>
+          <span class="rl-text">
+            <small>매일 · #마음</small>
+            <b>하늘 올려다보기</b>
+          </span>
+          <span class="check" aria-label="체크 안 됨"></span>
+        </li>
+      </ul>
+    </div>
+  </figure>
+
+  <span class="arrow" style="--d:0.1s" aria-hidden="true"></span>
+
+  <!-- ② 채팅 한마디 (저녁 러닝 채팅방: 루틴 색으로 은은하게 물든 배경) -->
+  <figure class="step" style="--d:0.15s">
+    <figcaption class="step-label"><span>2</span>채팅 한마디</figcaption>
+    <div class="screen screen-chat">
+      <!-- 상단바는 위에 고정, 대화는 실제 채팅처럼 아래(최신)부터 쌓이고 이전 대화는 위로 밀려 잘린다 -->
+      <div class="chat-head">
+        <span class="circle-btn circle-btn-lg" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M14 6l-6 6 6 6"></path></svg>
+        </span>
+        <strong>저녁 러닝 <span class="text-fg-subtle">›</span></strong>
+        <span class="w-7" aria-hidden="true"></span>
+      </div>
+
+      <div class="chat-log">
+      <!-- 어제 대화 (위로 밀려 일부만 보임) -->
+      <p class="date-chip">2026년 12월 7일 (월)</p>
+      <div class="chat-sys">
+        <span class="ico ico-md c-blue"><img src={runner.src} alt="" width="16" height="16" /></span>
+        <p>저녁 러닝 (4.8km) 루틴을 완료했어요.&nbsp;🎉</p>
+        <span class="chat-meta"><time>20:41</time></span>
+      </div>
+      <div class="chat-me">
+        <time>20:43</time>
+        <p>비 와서 짧게 뛰었지만 그래도 완료!</p>
+      </div>
+
+      <p class="date-chip">2026년 12월 8일 (화)</p>
+
+      <div class="chat-sys chat-anim-1">
+        <span class="ico ico-md c-blue"><img src={runner.src} alt="" width="16" height="16" /></span>
+        <p>저녁 러닝 (5.2km) 루틴을 완료했어요.&nbsp;🎉<br />(주 3회 중 1회 완료)</p>
+        <span class="chat-meta">
+          <span class="done-dot" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4L18 8"></path></svg>
+          </span>
+          <time>21:02</time>
+        </span>
+      </div>
+
+      <!-- 내가 보낸 사진 + 한마디 -->
+      <div class="chat-me chat-anim-2">
+        <Image src={sunsetTrack} alt="" width={340} height={220} class="chat-photo" />
+      </div>
+      <div class="chat-me chat-anim-3">
+        <time>21:04</time>
+        <p>{runNote}</p>
+      </div>
+      </div>
+    </div>
+  </figure>
+
+  <span class="arrow" style="--d:0.25s" aria-hidden="true"></span>
+
+  <!-- ③ 일기 완성 (다이어리: 날짜 + 종이 카드 + 루틴별 기록과 사진) -->
+  <figure class="step" style="--d:0.3s">
+    <figcaption class="step-label"><span>3</span>일기 완성</figcaption>
+    <div class="screen">
+      <div class="diary-head">
+        <span class="flex items-baseline gap-1.5">
+          <strong class="diary-day">8</strong>
+          <span class="diary-week">화요일</span>
+        </span>
+        <span class="today">TODAY</span>
+      </div>
+
+      <!-- 뒤에 종이가 겹쳐 있는 듯한 카드 -->
+      <div class="paper">
+        {
+          diary.map((d) => (
+            <div class:list={['entry', d.isNew && 'diary-anim']}>
+              <p class="entry-title">
+                <span class:list={['ico ico-xs', `c-${d.color}`]}>
+                  <img src={d.icon.src} alt="" width="11" height="11" />
+                </span>
+                {d.title}
+                <span class="tags">{d.tags.join(' | ')}</span>
+              </p>
+              <div class="entry-body">
+                <Image src={d.photo} alt="" width={112} height={112} class="entry-photo" />
+                <p class="ruled">{d.text}</p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </figure>
+</div>
+
+<style>
+  /* ── 앱 루틴 색(파스텔) · 채팅방 색 (라이트/다크) ── */
+  .flow {
+    --app-bg: #fbfbfb; /* 앱 기본 배경 */
+    --app-surface: #ffffff;
+    --pink: #f6cccc;
+    --pink-fg: #8e3a3a;
+    --pink-soft: #fbe3e3;
+    --blue: #cde2f5;
+    --blue-fg: #24527a;
+    --blue-soft: #e2eefa;
+    --lavender: #dcd8f3;
+    --lavender-fg: #4a4590;
+    --lavender-soft: #ebe9f8;
+    --yellow: #fbeaa7;
+    --chat-bg: #eef4fa; /* 저녁 러닝(파랑) 방 배경 */
+    --chat-me: #cbe0f3; /* 내 말풍선 */
+    --chat-me-fg: #17324a;
+    --done: #7fb0e0; /* 완료 체크: 이 방의 루틴 색(파랑)을 진하게 */
+
+    display: grid;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 8px;
+  }
+
+  :global([data-theme='dark']) .flow {
+    --app-bg: #0a0a0a;
+    --app-surface: #151515;
+    --pink: #4a2c2e;
+    --pink-fg: #f2b8b8;
+    --pink-soft: #3a2628;
+    --blue: #22384d;
+    --blue-fg: #a9cff0;
+    --blue-soft: #1c2a38;
+    --lavender: #2f2c48;
+    --lavender-fg: #c8c3f2;
+    --lavender-soft: #24223a;
+    --yellow: #4a3f1f;
+    --chat-bg: #111820;
+    --chat-me: #26425c;
+    --chat-me-fg: #dcebf8;
+    --done: #4f86b8;
+  }
+
+  /* 데스크톱: 세 화면을 같은 높이로 나란히 (기울이지 않음) */
+  @media (width >= 1024px) {
+    .flow {
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      align-items: start;
+      gap: 0;
+    }
+  }
+
+  /* 화면에 들어오기 전에는 모든 애니메이션을 멈춰 두었다가, 보이는 순간 순서대로 시작 */
+  .flow:not(.is-visible),
+  .flow:not(.is-visible) * {
+    animation-play-state: paused;
+  }
+
+  :global(.no-js) .flow,
+  :global(.no-js) .flow * {
+    animation-play-state: running;
+  }
+
+  /* ── 단계(라벨 + 화면) ── */
+  .step {
+    width: 100%;
+    max-width: 320px;
+    margin: 0;
+    /* 카드가 빠르게 하나씩 떠오른다 */
+    animation: rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--d) both;
+  }
+
+  .step-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--fg-muted);
+  }
+
+  .step-label span {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    background: var(--brand);
+    color: var(--brand-fg);
+    font-size: 12px;
+  }
+
+  /*
+    앱 화면을 잘라낸 한 장: 높이를 고정하고 넘치는 내용은 숨긴다.
+    아래쪽은 내용이 계속 이어지는 것처럼 부드럽게 사라지게(크롭 느낌).
+  */
+  .screen {
+    --screen-bg: var(--app-bg);
+    position: relative;
+    height: 380px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    background: var(--screen-bg);
+    box-shadow: var(--shadow-device);
+    padding: 20px 24px 0;
+    text-align: left;
+  }
+
+  /* 아래쪽을 화면 배경색으로 서서히 덮어서 '내용이 더 이어지는데 잘라낸' 느낌 (그림자는 그대로 둔다) */
+  .screen::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 90px;
+    background: linear-gradient(to bottom, transparent, var(--screen-bg) 85%);
+    pointer-events: none;
+  }
+
+  .circle-btn {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 9999px;
+    border: 1px solid var(--line);
+    background: var(--app-surface);
+    color: var(--fg-muted);
+  }
+
+  .circle-btn svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  .circle-btn-lg {
+    width: 28px;
+    height: 28px;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.08);
+  }
+
+  .circle-btn-lg svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* 아이콘 원 */
+  .ico {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    border-radius: 9999px;
+  }
+  .ico-lg {
+    width: 38px;
+    height: 38px;
+  }
+  .ico-md {
+    width: 28px;
+    height: 28px;
+  }
+  .ico-xs {
+    width: 18px;
+    height: 18px;
+  }
+
+  .c-pink {
+    background: var(--pink);
+    color: var(--pink-fg);
+  }
+  .c-blue {
+    background: var(--blue);
+    color: var(--blue-fg);
+  }
+  .c-lavender {
+    background: var(--lavender);
+  }
+  .c-yellow {
+    background: var(--yellow);
+  }
+
+  /* ── ① 루틴 목록 ── */
+  .rl-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .rl-date {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .seg {
+    display: inline-flex;
+    gap: 2px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .seg b,
+  .seg i {
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-style: normal;
+  }
+
+  .seg b {
+    background: var(--brand);
+    color: var(--brand-fg);
+  }
+
+  .seg i {
+    border: 1px solid var(--line);
+    background: var(--app-surface);
+    color: var(--fg-subtle);
+  }
+
+  .group-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 12px;
+  }
+
+  .group-chip {
+    flex: none;
+    padding: 3px 8px;
+    border-radius: 7px;
+    background: var(--surface-2);
+    color: var(--fg-muted);
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .group-chip em {
+    margin-left: 2px;
+    font-style: normal;
+    color: var(--fg-subtle);
+  }
+
+  .group-line {
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .group-chev {
+    width: 13px;
+    height: 13px;
+    color: var(--fg-subtle);
+  }
+
+  .rl-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .rl-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .rl-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+    line-height: 1.35;
+  }
+
+  .rl-text small {
+    font-size: 9.5px;
+    color: var(--fg-subtle);
+  }
+
+  .rl-text b {
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .rl-sub {
+    font-size: 10.5px;
+    color: var(--fg-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 수치 배지: 배경은 루틴 색, 글자는 실제 앱처럼 기본 글자색(라이트=검정) */
+  .rl-item .pill {
+    flex: none;
+    padding: 4px 8px;
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--fg);
+  }
+
+  .check {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1.5px solid var(--line-strong);
+    color: transparent;
+  }
+
+  .check svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  /* 체크된 상태 (루틴 색 파랑) — 카드 안 연출 없이 처음부터 완성된 모습 */
+  .check-anim {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: var(--blue-fg);
+  }
+
+  /* ── ② 루틴 채팅방 ── */
+  .screen-chat {
+    --screen-bg: var(--chat-bg);
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 16px;
+  }
+
+  /* 채팅방은 맨 아래가 최신 메시지라 아래를 흐리게 덮지 않는다 */
+  .screen-chat::after {
+    display: none;
+  }
+
+  .chat-head {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    font-size: 13px;
+    /* 위로 밀려 올라간 이전 대화가 상단바 아래로 자연스럽게 사라지게 */
+    box-shadow: 0 10px 12px -2px var(--chat-bg);
+    background: var(--chat-bg);
+  }
+
+  /* 대화 목록: 아래쪽 정렬, 넘치는 위쪽은 잘린다 */
+  .chat-log {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+  }
+
+  /* 메시지가 줄어들어 끼워 맞춰지지 않고, 넘치면 위로 밀려 잘리게 */
+  .chat-log > * {
+    flex-shrink: 0;
+  }
+
+  .date-chip {
+    margin: 0 auto 12px;
+    width: fit-content;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--fg) 7%, transparent);
+    color: var(--fg-muted);
+    font-size: 9.5px;
+  }
+
+  .chat-sys {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .chat-sys .ico {
+    align-self: flex-start;
+  }
+
+  .chat-sys p {
+    padding: 8px 11px;
+    border-radius: 15px;
+    background: var(--app-surface);
+    font-size: 11.5px;
+    line-height: 1.5;
+  }
+
+  .chat-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    flex: none;
+  }
+
+  .done-dot {
+    display: inline-grid;
+    place-items: center;
+    width: 12px;
+    height: 12px;
+    border-radius: 9999px;
+    background: var(--done);
+    color: #fff;
+  }
+
+  .done-dot svg {
+    width: 8px;
+    height: 8px;
+  }
+
+  .chat-meta time,
+  .chat-me time {
+    font-size: 9px;
+    color: var(--fg-subtle);
+  }
+
+  .chat-me {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+
+  .chat-photo {
+    width: 170px;
+    height: 110px;
+    border-radius: 14px;
+    object-fit: cover;
+  }
+
+  .chat-me p {
+    max-width: 190px;
+    padding: 8px 11px;
+    border-radius: 15px;
+    background: var(--chat-me);
+    color: var(--chat-me-fg);
+    font-size: 11.5px;
+    line-height: 1.5;
+  }
+
+
+  /* ── ③ 다이어리 ── */
+  .diary-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .diary-day {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .diary-week {
+    font-size: 12px;
+    color: var(--fg-subtle);
+  }
+
+  .today {
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--brand);
+    color: var(--brand-fg);
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+
+  /* 종이가 겹친 카드: 위쪽에 얇은 종이 두 장이 비치는 느낌 */
+  .paper {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--app-surface);
+    padding: 2px 12px;
+    margin-top: 8px;
+    box-shadow:
+      0 -3px 0 -1px var(--app-surface),
+      0 -3px 0 0 var(--line),
+      0 -6px 0 -1px var(--app-surface),
+      0 -6px 0 0 var(--line);
+  }
+
+  .entry {
+    padding: 10px 0 4px;
+  }
+
+  .entry + .entry {
+    border-top: 1px solid var(--line);
+  }
+
+  .entry-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  /* 수치는 배지가 아니라 회색 일반 글자 (예: 1잔 | 10분 | 1회) */
+  .tags {
+    margin-left: 2px;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--fg-subtle);
+    white-space: nowrap;
+  }
+
+  /* 사진은 왼쪽에, 글은 사진 옆을 지나 아래로 이어진다(실제 다이어리처럼) */
+  .entry-body {
+    margin-top: 4px;
+  }
+
+  .entry-body::after {
+    content: '';
+    display: block;
+    clear: both;
+  }
+
+  .entry-photo {
+    float: left;
+    width: 46px;
+    height: 46px;
+    margin: 4px 9px 2px 0;
+    border-radius: 7px;
+    object-fit: cover;
+  }
+
+  /* 공책 줄처럼: 글줄마다 아래에 얇은 선 */
+  .ruled {
+    font-size: 11px;
+    line-height: 22px;
+    color: var(--fg-muted);
+    background-image: linear-gradient(to bottom, transparent 21px, var(--line) 21px);
+    background-size: 100% 22px;
+  }
+
+
+  /* ── 단계 사이 화살표 (모바일: 아래, 데스크톱: 오른쪽) ── */
+  .arrow {
+    display: block;
+    width: 2px;
+    height: 36px;
+    margin: 6px 0;
+    background: linear-gradient(var(--line-strong), transparent);
+    position: relative;
+    animation: fade-in 0.6s ease var(--d) both;
+  }
+
+  @media (width >= 1024px) {
+    .arrow {
+      align-self: center;
+      width: 40px;
+      height: 2px;
+      margin: 36px 12px 0;
+      background: linear-gradient(90deg, transparent, var(--line-strong));
+    }
+
+    .arrow::after {
+      content: '';
+      position: absolute;
+      right: -1px;
+      top: -4px;
+      width: 10px;
+      height: 10px;
+      border-top: 2px solid var(--line-strong);
+      border-right: 2px solid var(--line-strong);
+      transform: rotate(45deg);
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 28px;
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+</style>

@@ -1,0 +1,26 @@
+---
+import { Image } from 'astro:assets';
+import iconForLight from '../assets/brand/routintalk-icon-homepage-light.png'; // 검정 R: 밝은 배경용
+import iconForDark from '../assets/brand/routintalk-icon-homepage.png'; // 밝은 R: 어두운 배경용
+
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+
+// 아이콘 표시 크기는 CSS(size-*)로 정하고, 이미지는 레티나에서도 선명하도록 2배로 만든다.
+// 상단바 안에서는 스크롤 시(group-data-[scrolled]) 아이콘과 글씨가 함께 작아진다.
+const iconClass =
+  'size-11 transition-all duration-300 ease-out group-data-[scrolled]:size-8 md:size-12 md:group-data-[scrolled]:size-9';
+---
+
+<a href="/" class:list={['inline-flex items-center font-extrabold tracking-tight text-fg', className]} aria-label="루틴톡 홈">
+  <Image src={iconForLight} alt="" width={96} height={96} class:list={[iconClass, 'dark:hidden']} loading="eager" />
+  <Image src={iconForDark} alt="" width={96} height={96} class:list={[iconClass, 'hidden dark:block']} loading="eager" />
+  <!-- R 아이콘 뒤에 이어 붙는 워드마크 (R + outineTalk) -->
+  <span
+    class="-ml-1.5 text-[1.3rem] leading-none transition-all duration-300 ease-out group-data-[scrolled]:-ml-1 group-data-[scrolled]:text-[1.05rem] md:text-[1.45rem] md:group-data-[scrolled]:text-[1.15rem]"
+    aria-hidden="true">outineTalk</span
+  >
+</a>

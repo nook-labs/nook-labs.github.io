@@ -1,0 +1,124 @@
+---
+import ScreenCrop from '../ScreenCrop.astro';
+import weekly from '../../assets/screens/report_weekly1.png';
+import monthly from '../../assets/screens/report_monthly1.png';
+import yearly from '../../assets/screens/report_yealy1.png';
+
+// 리포트: 넓은 라벤더 판 위에 주간·월간·연간 화면 3장 (가운데 월간 사진 캘린더가 주인공)
+// 화면들은 판 아래로 잘려 나가 판에 박힌 느낌
+const screens = [
+  { label: '주간', emoji: '🗓️', src: weekly, alt: '루틴톡 주간 리포트: 요일별 실천한 루틴 아이콘과 이번 주 95% 완료' },
+  { label: '월간', emoji: '📸', src: monthly, alt: '루틴톡 월간 리포트: 날마다 남긴 사진으로 채워진 한 달 캘린더와 93% 완료', main: true },
+  { label: '연간', emoji: '🌱', src: yearly, alt: '루틴톡 연간 리포트: 월별 실천한 날을 점으로 표시한 1년 기록' },
+];
+---
+
+<section class="report bg-bg">
+  <div class="container-page py-20 md:py-28">
+    <div class="mx-auto max-w-2xl text-center" data-reveal>
+      <p class="eyebrow text-[20px] font-bold md:text-[21px]">리포트</p>
+      <h2 class="mt-3 text-[2rem] leading-[1.28] font-bold tracking-[-0.035em] md:text-[2.9rem]">
+        잊고 지낸 하루들,<br />다시 꺼내보기
+      </h2>
+      <p class="mt-5 text-[1.05rem] leading-relaxed text-fg-muted md:text-lg">
+        주간·월간·연간 리포트로 내가 쌓아온 날들을 한눈에 확인해요.<br class="hidden md:block" />
+        사진으로 채워진 한 달을 보면, 평범했던 하루도 특별한 추억이 돼요.
+      </p>
+    </div>
+
+    <div class="stage mt-14 md:mt-16" data-reveal>
+      {
+        screens.map((s) => (
+          <figure class:list={['shot', s.main && 'shot-main']}>
+            <figcaption class="shot-label">
+              <span aria-hidden="true">{s.emoji}</span>
+              {s.label}
+            </figcaption>
+            <ScreenCrop src={s.src} alt={s.alt} top={160} bottom={2436} width={300} fade={false} flatBottom={s.main} />
+          </figure>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .report {
+    --stage: #f0eefb;
+    --accent: #6a5fd0;
+  }
+
+  :global([data-theme='dark']) .report {
+    --stage: #1b1a2b;
+    --accent: #a99ff2;
+  }
+
+  .eyebrow {
+    color: var(--accent);
+  }
+
+  /* 넓은 판: 화면 3장이 아래로 잘려 나간다 */
+  .stage {
+    display: grid;
+    justify-items: center;
+    gap: 40px;
+    height: auto;
+    padding: 40px 20px 0;
+    border-radius: 40px;
+    background: var(--stage);
+    overflow: hidden;
+  }
+
+  @media (width >= 768px) {
+    .stage {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      height: 600px;
+      padding: 56px 32px 0;
+    }
+  }
+
+  @media (width >= 1024px) {
+    .stage {
+      gap: 40px;
+      padding: 56px 56px 0;
+    }
+  }
+
+  .shot {
+    width: 100%;
+    max-width: 300px;
+    margin: 0;
+  }
+
+  /* 모바일: 한 장씩 아래가 잘리도록 높이 제한 */
+  @media (width < 768px) {
+    .shot {
+      max-height: 420px;
+      overflow: hidden;
+    }
+  }
+
+  /* 가운데(월간)는 살짝 위로 */
+  @media (width >= 768px) {
+    .shot-main {
+      margin-top: -24px;
+    }
+  }
+
+  .shot-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: fit-content;
+    margin: 0 auto 16px;
+    padding: 7px 14px;
+    border: 1px solid var(--line);
+    border-radius: 9999px;
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    font-size: 14px;
+    font-weight: 700;
+  }
+</style>

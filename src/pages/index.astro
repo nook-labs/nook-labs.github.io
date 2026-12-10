@@ -1,0 +1,146 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ScreenCrop from '../components/ScreenCrop.astro';
+import Hero from '../components/home/Hero.astro';
+import FlowSection from '../components/home/FlowSection.astro';
+import FeatureSection from '../components/home/FeatureSection.astro';
+import ReportSection from '../components/home/ReportSection.astro';
+import TodoMemoSection from '../components/home/TodoMemoSection.astro';
+import ClosingCta from '../components/home/ClosingCta.astro';
+
+// 기능 소개에 쓰는 실제 앱 스크린샷 (1125×2436, 라이트 모드)
+import routineList from '../assets/screens/routine_list.png';
+import chatRoom from '../assets/screens/chat_room.png';
+import diary1 from '../assets/screens/diary1.png';
+import diary2 from '../assets/screens/diary2.png';
+---
+
+<BaseLayout overlayHeader>
+  <Hero />
+  <FlowSection />
+
+  <!-- 1. 루틴 목록 -->
+  <FeatureSection
+    tint="blue"
+    eyebrow="루틴 목록"
+    title={['언제 할지 정해두면', '루틴이 오래가요']}
+    desc={'오전·점심·퇴근 후처럼 하루 흐름에 맞춰 루틴을 묶어두고,\n할 때마다 가볍게 체크해요.'}
+    points={[
+      { label: '시간대별로 묶어서', desc: '오전, 점심, 퇴근 후처럼 내 하루 흐름대로 정리해요.' },
+      { label: '나에게 맞는 반복', desc: '매일, 주 3회, 평일만. 원하는 주기로 정해요.' },
+      { label: '숫자로 쌓이는 목표', desc: '체중, 거리, 세트처럼 수치까지 함께 기록해요.' },
+    ]}
+    callouts={[
+      { emoji: '🌅', text: '오전 · 점심 · 퇴근 후', side: 'left', top: '24%' },
+      { emoji: '⚖️', text: '68.2 / 68kg', side: 'right', top: '42%' },
+      { emoji: '✅', text: '체크 한 번이면 끝', side: 'left', top: '66%' },
+    ]}
+  >
+    <ScreenCrop
+      slot="visual"
+      src={routineList}
+      alt="루틴톡 루틴 목록: 오전·점심 시간대별로 묶인 루틴과 체중·횟수 목표, 체크 표시"
+      top={130}
+      bottom={2150}
+      width={330}
+      fade={false}
+    />
+  </FeatureSection>
+
+  <!-- 2. 루틴 채팅방 -->
+  <FeatureSection
+    reverse
+    tint="green"
+    eyebrow="루틴 채팅방"
+    title={['사진 한 장, 한 줄이면', '기록 끝']}
+    desc="메신저에 보내듯 사진과 글을 남기면, 그게 그대로 오늘의 기록이 돼요."
+    points={[
+      { label: '사진과 글을 편하게', desc: '메신저 보내듯 가볍게 한마디 남겨요.' },
+      { label: '지난 기록도 바로', desc: '검색으로 그날의 기록을 다시 찾아요.' },
+    ]}
+    callouts={[
+      { emoji: '🎉', text: '완료 메시지 자동 기록', side: 'right', top: '22%' },
+      { emoji: '📷', text: '사진도 한 번에', side: 'left', top: '48%' },
+      { emoji: '💬', text: '한 줄이면 충분해요', side: 'right', top: '72%' },
+    ]}
+  >
+    <ScreenCrop
+      slot="visual"
+      src={chatRoom}
+      alt="루틴톡 침대 독서 채팅방: 책 사진과 함께 남긴 독서 기록 메시지"
+      top={596}
+      bottom={2436}
+      width={330}
+      fade={false}
+    />
+  </FeatureSection>
+
+  <!-- 3. 다이어리 -->
+  <FeatureSection
+    tint="yellow"
+    eyebrow="다이어리"
+    title={['밤에 몰아 쓰지 않아도', '일기가 완성돼요']}
+    desc={'채팅방에 남긴 기록이 날짜별로 차곡차곡 모여,\n하루를 돌아보는 한 편의 일기가 돼요.'}
+    points={[
+      { label: '하루 단위로 정리', desc: '루틴별 사진과 글이 날짜마다 모여요.' },
+      { label: '다시 읽는 재미', desc: '날짜를 넘기며 지난 하루를 돌아봐요.' },
+    ]}
+    callouts={[
+      { emoji: '📅', text: '날짜별로 차곡차곡', side: 'right', top: '26%' },
+      { emoji: '💬', text: '채팅이 모여 일기로', side: 'left', top: '62%' },
+    ]}
+  >
+    <!-- 어제(7일) 일기 뒤에 오늘(8일) 일기가 겹쳐 쌓이는 모습 -->
+    <div slot="visual" class="diary-stack">
+      <ScreenCrop
+        class="diary-back"
+        src={diary1}
+        alt="루틴톡 다이어리 12월 7일 월요일 기록"
+        top={300}
+        bottom={2436}
+        width={300}
+        fade={false}
+      />
+      <ScreenCrop
+        class="diary-front"
+        src={diary2}
+        alt="루틴톡 다이어리 12월 8일 화요일: 공복 체중, 아침 잠깨기, 경제 뉴스레터 기록"
+        top={300}
+        bottom={2436}
+        width={300}
+        fade={false}
+      />
+    </div>
+  </FeatureSection>
+
+  <!-- 4. 리포트 -->
+  <ReportSection />
+
+  <!-- 5. 할 일 · 메모 -->
+  <TodoMemoSection />
+
+  <!-- ── 하단 다운로드 배너 ── -->
+  <ClosingCta />
+</BaseLayout>
+
+<style>
+  /* 다이어리 두 장 겹치기: 뒤 장은 왼쪽 위로 살짝 비켜 흐리게 */
+  .diary-stack {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    padding: 0 0 0 64px;
+  }
+
+  .diary-stack :global(.diary-back) {
+    position: absolute;
+    left: 0;
+    top: -28px;
+    width: calc(100% - 64px);
+    opacity: 0.55;
+  }
+
+  .diary-stack :global(.diary-front) {
+    position: relative;
+  }
+</style>

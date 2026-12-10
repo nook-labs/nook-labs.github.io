@@ -1,0 +1,249 @@
+---
+// 히어로 배경: 기록이 쌓이는 '잔디' 타일 + 루틴톡 채팅 말풍선
+import sun from '../../assets/emoji/sun.svg';
+import runner from '../../assets/emoji/runner.svg';
+import weightlifter from '../../assets/emoji/weightlifter.svg';
+
+type Bubble = {
+  text: string;
+  kind: 'sys' | 'me'; // sys: 루틴 완료 메시지(흰색) / me: 내가 남긴 채팅(검정)
+  icon?: { src: string };
+  side: 'left' | 'right';
+  x: number; // 화면 가운데에서 말풍선 안쪽 끝까지의 거리(px)
+  y: number; // 히어로 가운데에서 말풍선 가운데까지의 세로 거리(px, 위는 음수)
+  depth: 'near' | 'far'; // far: 작고 흐리게(원근감)
+  delay: number;
+};
+
+// 위치를 화면 비율(%)이 아니라 '문구 가운데' 기준 px로 잡아서, 큰 화면에서도 문구 곁에 모여 있다.
+//   - 왼쪽 ↔ 오른쪽 지그재그, 세로 간격은 STEP 으로 모두 같게
+//   - 좌우 거리(BUBBLE_X)는 모두 같게, 오른쪽 줄만 RIGHT_LIFT 만큼 살짝 위로
+const BUBBLE_X = 360;
+const RIGHT_LIFT = 40;
+// 검정 말풍선(내 채팅)만 이만큼 더 바깥으로
+const DARK_SPREAD = 70;
+// 지그재그 말풍선 사이 세로 간격(px). 6개가 문구 가운데를 기준으로 위아래 대칭으로 놓인다.
+const STEP = 86;
+const row = (i: number) => (i - 2.5) * STEP; // i = 0~5 → -2.5·STEP ~ +2.5·STEP
+//   - 색: 검정(내 채팅) 2개는 제목 양옆 가운데에, 흰색은 그 위아래에
+//     → 양쪽 모두 '흰색·흐림 1 + 검정 1 + 흰색·선명 1'로 구성이 같다
+const bubbles: Bubble[] = [
+  { text: '스쿼트 3세트 클리어 🔥', kind: 'sys', icon: weightlifter, side: 'left', x: BUBBLE_X, y: row(0), depth: 'far', delay: 0.4 },
+  { text: '저녁 러닝 5.2km 완료 🎉', kind: 'sys', icon: runner, side: 'right', x: BUBBLE_X, y: row(1) - RIGHT_LIFT, depth: 'near', delay: 0.5 },
+  { text: '출근 전 물 한 잔, 비타민까지!', kind: 'me', side: 'left', x: BUBBLE_X + DARK_SPREAD, y: row(2), depth: 'near', delay: 0.65 },
+  { text: '오늘은 일찍 자기 🌙', kind: 'me', side: 'right', x: BUBBLE_X + DARK_SPREAD, y: row(3) - RIGHT_LIFT, depth: 'near', delay: 0.8 },
+  { text: '아침 잠깨기 루틴 완료 🎉', kind: 'sys', icon: sun, side: 'left', x: BUBBLE_X, y: row(4), depth: 'near', delay: 0.95 },
+  { text: '침대 독서 20분 완료 📖', kind: 'sys', side: 'right', x: BUBBLE_X, y: row(5) - RIGHT_LIFT, depth: 'far', delay: 1.1 },
+];
+
+// 잔디 타일: 매번 같은 모양이 나오도록 고정된 의사 난수로 진하기를 정한다.
+// 기울여도 네모난 테두리가 보이지 않도록 화면보다 넉넉하게 깐다.
+// (1920×1080 이상 큰 화면에서도 아래까지 덮도록 넉넉하게)
+const COLS = 70;
+const ROWS = 40;
+let seed = 7;
+const rand = () => {
+  seed = (seed * 9301 + 49297) % 233280;
+  return seed / 233280;
+};
+const tiles = Array.from({ length: COLS * ROWS }, () => {
+  const r = rand();
+  return r < 0.35 ? 0 : r < 0.6 ? 1 : r < 0.82 ? 2 : r < 0.95 ? 3 : 4;
+});
+---
+
+<div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+  <!-- 잔디 타일 (가운데 문구 자리는 비운다) -->
+  <div class="grass-wrap">
+    <div class="grass" style={`--cols:${COLS}`}>
+      {tiles.map((level) => <i class={`lv${level}`}></i>)}
+    </div>
+  </div>
+
+  <!-- 채팅 말풍선 (문구를 가리지 않도록 넓은 화면에서만) -->
+  {
+    bubbles.map((b) => (
+      <div
+        class:list={['bubble', `bubble-${b.side}`, `bubble-${b.depth}`, `bubble-${b.kind}`]}
+        style={`top:calc(50% + ${b.y}px);${b.side === 'left' ? 'right' : 'left'}:calc(50% + ${b.x}px);--delay:${b.delay}s`}
+      >
+        {b.icon && (
+          <span class="bubble-ico">
+            <img src={b.icon.src} alt="" width="16" height="16" />
+          </span>
+        )}
+        <span>{b.text}</span>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  /* ── 잔디 타일 ── */
+  .grass-wrap {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    /*
+      두 겹 마스크를 겹친다(intersect):
+      1) 가운데 문구 자리만 비우는 고정 크기(px) 타원 → 화면이 커져도 문구 주변만 비고 나머지는 타일로 찬다
+      2) 위아래 끝만 부드럽게 사라지는 세로 그라데이션 → 아래가 뚝 끊기지 않는다
+    */
+    mask-image:
+      /* 가운데도 완전히 비우지 않고 타일을 17% 정도 남겨서 눈부시지 않게 */
+      radial-gradient(
+        ellipse 640px 540px at 50% 50%,
+        rgb(0 0 0 / 0.17) 0%,
+        rgb(0 0 0 / 0.17) 31%,
+        rgb(0 0 0 / 0.33) 48%,
+        rgb(0 0 0 / 0.58) 66%,
+        rgb(0 0 0 / 0.85) 84%,
+        #000 100%
+      ),
+      linear-gradient(to bottom, transparent 0, #000 7%, #000 92%, transparent 100%);
+    mask-composite: intersect;
+  }
+
+  .grass {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), 26px);
+    gap: 8px;
+    transform: rotate(-8deg) scale(1.1);
+  }
+
+  .grass i {
+    display: block;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: var(--fg);
+  }
+
+  .grass .lv0 {
+    opacity: 0.025;
+  }
+  .grass .lv1 {
+    opacity: 0.045;
+  }
+  .grass .lv2 {
+    opacity: 0.07;
+  }
+  .grass .lv3 {
+    opacity: 0.1;
+  }
+  .grass .lv4 {
+    opacity: 0.14;
+  }
+
+  /* ── 채팅 말풍선 ── */
+  .bubble {
+    position: absolute;
+    display: none;
+    /*
+      top(=히어로 가운데 + y)이 말풍선 가운데를 가리키도록 높이의 절반(22px)만큼 올리고,
+      문구 묶음이 위 여백 때문에 히어로 가운데보다 16px 아래에 있으니 그만큼 내린다 → -22 + 16
+    */
+    margin-top: -6px;
+    align-items: center;
+    gap: 8px;
+    max-width: 280px;
+    padding: 11px 15px;
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--fg);
+    white-space: nowrap;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-card);
+    /* 배경 레이어는 마우스를 통과시키지만, 말풍선은 호버에 반응하게 */
+    pointer-events: auto;
+    cursor: default;
+    opacity: var(--o);
+    /*
+      등장 애니메이션은 시작 전 상태만 붙잡고(backwards), 끝나면 위의 opacity 로 돌아온다
+      → 호버 때 opacity·scale 을 transition 으로 바꿀 수 있다
+    */
+    animation:
+      bubble-in 1s cubic-bezier(0.16, 1, 0.3, 1) var(--delay) backwards,
+      bubble-float 7s ease-in-out calc(var(--delay) + 1s) infinite;
+    transition:
+      scale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+      opacity 0.25s ease,
+      filter 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+
+  /* 호버: 살짝 커지면서 또렷해지고 그림자가 깊어진다 */
+  .bubble:hover {
+    z-index: 1;
+    opacity: 1;
+    scale: 1.08;
+    filter: none;
+    box-shadow: var(--shadow-device);
+  }
+
+  .bubble-far:hover {
+    scale: 1;
+  }
+
+  @media (width >= 1280px) {
+    .bubble {
+      display: inline-flex;
+    }
+  }
+
+  /* 루틴 완료 메시지: 흰 말풍선 (+ 루틴 아이콘) */
+  .bubble-sys {
+    background: var(--surface);
+  }
+
+  /* 내가 남긴 채팅: 루틴 완료 메시지와 같은 흰 말풍선 */
+  .bubble-me {
+    background: var(--surface);
+  }
+
+  /* 꼬리 방향: 왼쪽 무리는 오른쪽 아래, 오른쪽 무리는 왼쪽 아래가 뾰족 */
+  .bubble-left {
+    border-radius: 18px 18px 4px 18px;
+  }
+  .bubble-right {
+    border-radius: 18px 18px 18px 4px;
+  }
+
+  /* 원근감: 먼 말풍선은 작고 살짝 흐리게 */
+  .bubble-near {
+    --o: 0.95;
+  }
+  .bubble-far {
+    --o: 0.65;
+    scale: 0.88;
+    filter: blur(0.3px);
+  }
+
+  .bubble-ico {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    background: var(--surface-2);
+  }
+
+  @keyframes bubble-in {
+    from {
+      opacity: 0;
+      translate: 0 16px;
+    }
+  }
+
+  @keyframes bubble-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+</style>

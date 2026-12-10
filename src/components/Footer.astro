@@ -1,0 +1,39 @@
+---
+import { COMPANY, FOOTER_LINKS } from '../config/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-line bg-bg-soft">
+  <div class="container-page flex flex-col gap-8 py-12 md:flex-row md:items-start md:justify-between">
+    <div class="space-y-3 text-sm text-fg-muted">
+      <p class="text-base font-bold text-fg">{COMPANY.name}</p>
+      <p class="leading-relaxed">
+        <span>대표자 {COMPANY.ceo}</span>
+        <span class="mx-2 text-fg-subtle" aria-hidden="true">|</span>
+        <span>사업자등록번호 {COMPANY.bizNumber}</span>
+        <br />
+        <span>{COMPANY.address}</span>
+        <span class="mx-2 text-fg-subtle" aria-hidden="true">|</span>
+        <span>통신판매업 {COMPANY.mailOrderNumber}</span>
+        <br />
+        <span>고객지원 <a class="underline underline-offset-2 hover:text-fg" href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></span>
+      </p>
+      <p class="text-fg-subtle">© {year} Nook Labs. All rights reserved.</p>
+    </div>
+
+    <nav aria-label="하단 메뉴">
+      <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
+        {
+          FOOTER_LINKS.map((link) => (
+            <li>
+              <a href={link.href} class="text-fg-muted transition-colors hover:text-fg">
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</footer>
