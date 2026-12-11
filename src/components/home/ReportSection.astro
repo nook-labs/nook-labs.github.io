@@ -17,16 +17,16 @@ const screens = [
   <div class="container-page py-20 md:py-28">
     <div class="mx-auto max-w-2xl text-center" data-reveal>
       <p class="eyebrow text-[20px] font-bold md:text-[21px]">리포트</p>
-      <h2 class="mt-3 text-[2rem] leading-[1.28] font-bold tracking-[-0.035em] md:text-[2.9rem]">
-        잊고 지낸 하루들,<br />다시 꺼내보기
+      <h2 class="mt-2 text-[2rem] md:mt-3 leading-[1.28] font-bold tracking-[-0.035em] md:text-[2.9rem]">
+        잊고 지낸 하루들,<br />다시 꺼내보세요
       </h2>
-      <p class="mt-5 text-[1.05rem] leading-relaxed text-fg-muted md:text-lg">
-        주간·월간·연간 리포트로 내가 쌓아온 날들을 한눈에 확인해요.<br class="hidden md:block" />
-        사진으로 채워진 한 달을 보면, 평범했던 하루도 특별한 추억이 돼요.
+      <p class="mt-3 text-[1.05rem] leading-relaxed font-medium text-fg-muted md:mt-5 md:text-lg">
+        <span class="hidden md:inline">주간·월간·연간 리포트로 </span>내가 쌓아온 날들을 한눈에 확인해요.<br />
+        사진으로 채워진 한 달을 보면,<br class="md:hidden" /> 평범했던 하루도 특별한 추억이 돼요.
       </p>
     </div>
 
-    <div class="stage mt-14 md:mt-16" data-reveal>
+    <div class="stage mt-9 md:mt-16" data-reveal>
       {
         screens.map((s) => (
           <figure class:list={['shot', s.main && 'shot-main']}>

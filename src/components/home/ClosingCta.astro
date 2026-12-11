@@ -15,8 +15,9 @@ const photos = Object.keys(photoModules)
 const tiles = [0, 11, 22].flatMap((shift) => photos.map((_, i) => photos[(i + shift) % photos.length]));
 
 const copy = {
-  title: ['오늘의 한 줄이 쌓여', '나만의 하루가 돼요'],
-  description: '지금 루틴톡에서 첫 루틴을 체크해보세요.',
+  // 히어로의 '매일 반복되는 루틴이 지겨우신가요?'에 대한 답으로 페이지를 마무리
+  title: ['반복되는 일상이', '특별한 하루가 되는 곳'],
+  description: '지금 루틴톡에서 오늘의 첫 기록을 남겨보세요.',
 };
 ---
 
@@ -34,7 +35,7 @@ const copy = {
         <h2 class="text-[2rem] leading-[1.28] font-bold tracking-[-0.035em] text-white md:text-[3.25rem]">
           {copy.title[0]}<br />{copy.title[1]}
         </h2>
-        <p class="mt-5 text-[1.05rem] text-white/70 md:text-xl">{copy.description}</p>
+        <p class="mt-5 text-[17.8px] text-white/70 md:text-[21px]">{copy.description}</p>
         <div class="mt-9 md:mt-11">
           <StoreButtons align="center" size="lg" />
         </div>

@@ -28,11 +28,15 @@ const { eyebrow, title, desc, points = [], callouts = [], tint, reverse = false 
 ---
 
 <section class:list={['feature bg-bg', `tint-${tint}`]}>
-  <div class="container-page grid items-center gap-14 py-20 md:py-28 lg:grid-cols-2 lg:gap-16">
+  <!--
+    글과 화면이 세로로 쌓이는 크기(lg 미만: 모바일·태블릿)는 간격을 좁게,
+    좌우로 나란한 데스크톱(lg 이상)은 넉넉하게
+  -->
+  <div class="container-page grid items-center gap-9 py-20 md:py-28 lg:grid-cols-2 lg:gap-16">
     <!-- 글 -->
     <div class:list={['text-center lg:text-left', reverse && 'lg:order-2 lg:pl-6', !reverse && 'lg:pr-6']} data-reveal>
       <p class="eyebrow text-[20px] font-bold md:text-[21px]">{eyebrow}</p>
-      <h2 class="mt-3 text-[2rem] leading-[1.28] font-bold tracking-[-0.035em] md:text-[2.9rem]">
+      <h2 class="mt-2 text-[2rem] leading-[1.28] lg:mt-3 font-bold tracking-[-0.035em] md:text-[2.9rem]">
         {
           title.map((line, i) => (
             <>
@@ -43,11 +47,12 @@ const { eyebrow, title, desc, points = [], callouts = [], tint, reverse = false 
         }
       </h2>
       <!-- 설명은 \n 위치에서 줄을 바꾼다 -->
-      <p class="mx-auto mt-5 max-w-xl text-[1.05rem] leading-relaxed whitespace-pre-line text-fg-muted md:text-lg lg:mx-0">{desc}</p>
+      <p class="mx-auto mt-3 max-w-xl text-[1.05rem] lg:mt-5 leading-relaxed font-medium whitespace-pre-line text-fg-muted md:text-lg lg:mx-0">{desc}</p>
 
       {
         points.length > 0 && (
-          <dl class="mx-auto mt-10 flex max-w-md flex-col gap-6 text-left lg:mx-0">
+          <!-- 항목별 설명은 세로로 쌓이는 크기(모바일·태블릿)에서는 숨기고, 좌우 배치(lg 이상)에서만 보여준다 -->
+          <dl class="mx-auto mt-10 hidden max-w-md flex-col gap-6 text-left lg:mx-0 lg:flex">
             {points.map((p) => (
               <div class="point">
                 <dt class="text-[1.05rem] font-bold tracking-[-0.02em] md:text-lg">{p.label}</dt>

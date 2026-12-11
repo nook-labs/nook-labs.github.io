@@ -20,7 +20,7 @@ const items = [
   {
     tint: 'green',
     title: '채팅형 메모방',
-    desc: "뒤섞인 '나와의 채팅'은 이제 그만.\n아이디어, 장보기, 읽고 싶은 책을 주제별 방에 남겨요.",
+    desc: "뒤섞인 '나와의 채팅'은 이제 그만.\n아이디어, 장보기 등 주제별 방에 남겨요.",
     callout: { emoji: '🗂️', text: '주제별로 깔끔하게' },
     src: memoList,
     alt: '루틴톡 메모 목록: 일상 메모, 고정지출, 장보기, 읽고 싶은 책 등 주제별 메모방',
@@ -34,18 +34,18 @@ const items = [
   <div class="container-page py-20 md:py-28">
     <div class="mx-auto max-w-2xl text-center" data-reveal>
       <p class="text-[20px] font-bold text-fg-muted md:text-[21px]">할 일 · 메모</p>
-      <h2 class="mt-3 text-[2rem] leading-[1.28] font-bold tracking-[-0.035em] md:text-[2.9rem]">
+      <h2 class="mt-2 text-[2rem] md:mt-3 leading-[1.28] font-bold tracking-[-0.035em] md:text-[2.9rem]">
         루틴 밖의 일들도<br />한곳에서
       </h2>
     </div>
 
-    <div class="mt-14 grid gap-10 md:mt-16 md:grid-cols-2 md:gap-6 lg:gap-8">
+    <div class="mt-9 grid gap-10 md:mt-16 md:grid-cols-2 md:gap-6 lg:gap-8">
       {
         items.map((it) => (
           <article class:list={['card', `tint-${it.tint}`]} data-reveal>
             <div class="card-text">
               <h3 class="eyebrow text-xl font-bold tracking-[-0.02em] md:text-2xl">{it.title}</h3>
-              <p class="card-desc mt-3 text-[15px] leading-relaxed text-fg-muted md:text-base">{it.desc}</p>
+              <p class="card-desc mt-3 text-[15px] leading-relaxed font-medium text-fg-muted md:text-base">{it.desc}</p>
             </div>
             <div class="card-shot">
               <span class="callout">
