@@ -76,10 +76,14 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     scroll-behavior: smooth;
+    /* 앱 내 브라우저(네이버 등)가 글자를 임의로 키우지 않게 */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   body {
     background-color: var(--bg);
+    min-height: 100vh; /* dvh 를 모르는 오래된 엔진용 */
     min-height: 100dvh;
     overflow-x: clip;
   }

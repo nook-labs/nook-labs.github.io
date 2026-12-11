@@ -10,7 +10,7 @@ const copy = {
 ---
 
 <!-- 첫 화면: 문구와 다운로드 버튼만, 화면 가운데에 (한 화면을 꽉 채운다) -->
-<section class="hero relative isolate flex min-h-svh items-center overflow-hidden">
+<section class="hero hero-full relative isolate flex items-center overflow-hidden">
   <!-- 배경: 잔디 타일 + 채팅 말풍선 -->
   <HeroBackdrop />
 
@@ -30,6 +30,12 @@ const copy = {
 </section>
 
 <style>
+  /* 한 화면을 꽉 채운다. svh 를 모르는 오래된 엔진은 100vh 로 대신한다 */
+  .hero-full {
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+
   .hero-in {
     animation: hero-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--d) both;
   }
