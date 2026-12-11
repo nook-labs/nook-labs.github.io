@@ -37,7 +37,7 @@ const icon = size === 'lg' ? 'size-5 md:size-6' : 'size-5';
 </div>
 
 <style>
-  /* 기본(데스크톱 등): 두 버튼 모두 꽉 채운 강조 버튼 */
+  /* 두 버튼 모두 꽉 채운 강조 버튼 (라이트=검정, 다크=흰색) */
   .store-btn {
     display: inline-flex;
     align-items: center;
@@ -58,17 +58,7 @@ const icon = size === 'lg' ? 'size-5 md:size-6' : 'size-5';
     box-shadow: 0 10px 26px -8px rgb(0 0 0 / 0.45);
   }
 
-  /* 한 단계 낮춘 버튼: 테두리 + 반투명 배경 */
-  :global([data-os='ios']) .store-google,
-  :global([data-os='android']) .store-apple {
-    border-color: var(--line-strong);
-    background: color-mix(in srgb, var(--surface) 60%, transparent);
-    color: var(--fg);
-    box-shadow: none;
-    backdrop-filter: blur(12px);
-  }
-
-  /* 안드로이드: Google Play 를 앞으로 */
+  /* 안드로이드: Google Play 를 앞으로 (색은 두 버튼 모두 같게) */
   :global([data-os='android']) .store-google {
     order: -1;
   }

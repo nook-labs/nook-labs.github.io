@@ -32,7 +32,7 @@ const copy = {
       <div class="shade" aria-hidden="true"></div>
 
       <div class="content" data-reveal>
-        <h2 class="text-[2rem] leading-[1.28] font-bold tracking-[-0.035em] text-white md:text-[3.25rem]">
+        <h2 class="text-[1.65rem] leading-[1.28] font-bold tracking-[-0.035em] text-white md:text-[3.25rem]">
           {copy.title[0]}<br />{copy.title[1]}
         </h2>
         <p class="mt-5 text-[17.8px] text-white/70 md:text-[21px]">{copy.description}</p>
@@ -112,17 +112,9 @@ const copy = {
     padding: 64px 24px;
   }
 
-  /* 어두운 판 위: 강조 버튼은 흰색으로 꽉 채우고 */
+  /* 어두운 판 위: 두 버튼 모두 흰색으로 꽉 채운다 */
   .content :global(.store-btn) {
     background: #fff;
     color: #111114;
-  }
-
-  /* 기기 맞춤으로 한 단계 낮춘 버튼은 흰 반투명 유리 */
-  :global([data-os='ios']) .content :global(.store-google),
-  :global([data-os='android']) .content :global(.store-apple) {
-    border-color: rgb(255 255 255 / 0.22);
-    background: rgb(255 255 255 / 0.1);
-    color: #fff;
   }
 </style>
