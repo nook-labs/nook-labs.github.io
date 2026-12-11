@@ -8,7 +8,7 @@ import HeroFlow from './HeroFlow.astro';
 <section class="bg-bg">
   <div class="container-page py-20 md:py-32">
     <h2
-      class="flow-title mb-14 text-center text-[1.45rem] leading-[1.35] tracking-[-0.03em] text-balance md:mb-20 md:text-5xl"
+      class="flow-title mb-14 text-center text-[25.2px] leading-[1.35] tracking-[-0.03em] text-balance md:mb-20 md:text-5xl"
       data-reveal
     >
       <em>루틴</em>을 체크하고 <em>채팅</em>을 남기면,<br class="hidden sm:block" />
@@ -31,5 +31,15 @@ import HeroFlow from './HeroFlow.astro';
     font-weight: 700;
     font-size: calc(1em + 1px);
     color: var(--fg);
+  }
+
+  /* 모바일: 글자가 작아지는 만큼 한 단계씩 더 굵게 */
+  @media (width < 768px) {
+    .flow-title {
+      font-weight: 800;
+    }
+    .flow-title em {
+      font-weight: 900;
+    }
   }
 </style>
